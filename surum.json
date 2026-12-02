@@ -1,4 +1,4 @@
 {
-  "surum": "1.24.0",
-  "notlar": "Decisions: History list (drone + merc decisions kept, filter and search); drone decisions recorded with auto/risky tag and outcome"
+  "surum": "1.24.1",
+  "notlar": "Drone Economy: unsold drone loot is valued at sell price and counted in net (no more -20k when loot is kept)"
 }
