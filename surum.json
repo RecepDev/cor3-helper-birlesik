@@ -1,4 +1,4 @@
 {
-  "surum": "1.24.1",
-  "notlar": "Drone Economy: unsold drone loot is valued at sell price and counted in net (no more -20k when loot is kept)"
+  "surum": "1.25.0",
+  "notlar": "Stash: ucuzları sat — satış fiyatı belirlenen sınırın altındaki eşyaları otomatik satar (varsayılan kapalı, sınır üst anahtarlarda)"
 }

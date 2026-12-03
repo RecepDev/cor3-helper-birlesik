@@ -80,6 +80,24 @@ export function ganimetSatilacak(items, fazla) {
     return liste;
 }
 
+export function ucuzSatilacak(items, esik) {
+    if (!(esik > 0)) return [];
+    const sayac = {};
+    const liste = [];
+    for (const i of items || []) {
+        if (!i.canSell || !(i.sellPrice > 0) || i.sellPrice >= esik || i.tier === 'QUEST') continue;
+        const ad = esyaAd(i.name);
+        const gerek = GOREV_AD[ad];
+        const adet = i.quantity || 1;
+        if (gerek === undefined) { liste.push({ item: i, adet }); continue; }
+        const onceki = sayac[ad] || 0;
+        const tut = Math.max(0, Math.min(adet, gerek - onceki));
+        sayac[ad] = onceki + tut;
+        if (adet - tut > 0) liste.push({ item: i, adet: adet - tut });
+    }
+    return liste;
+}
+
 const ganimetDenenen = new Set();
 let ganimetSon = 0;
 let ganimetSuruyor = false;
@@ -93,9 +111,13 @@ function ganimetSat() {
     }
     chrome.storage.sync.get('autoSendMerc', (ay) => {
         const m = ay.autoSendMerc || {};
-        if (!m.ganimetSat) return;
+        const ucuzEsik = m.ucuzSat ? Math.max(0, Number(m.ucuzEsik) || 0) : 0;
+        if (!m.ganimetSat && !ucuzEsik) return;
         chrome.storage.local.get('stashData', (r) => {
-            const liste = ganimetSatilacak(r.stashData && r.stashData.items, !!m.ganimetFazla).filter((x) => !ganimetDenenen.has(x.item.id)).slice(0, 12);
+            const items = r.stashData && r.stashData.items;
+            const tum = (m.ganimetSat ? ganimetSatilacak(items, !!m.ganimetFazla) : []).concat(ucuzSatilacak(items, ucuzEsik));
+            const gorulen = new Set();
+            const liste = tum.filter((x) => !ganimetDenenen.has(x.item.id) && !gorulen.has(x.item.id) && gorulen.add(x.item.id)).slice(0, 12);
             if (liste.length === 0) return;
             ganimetSuruyor = true;
             ganimetSon = Date.now();
