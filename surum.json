@@ -1,4 +1,4 @@
 {
-  "surum": "1.25.0",
-  "notlar": "Stash: ucuzları sat — satış fiyatı belirlenen sınırın altındaki eşyaları otomatik satar (varsayılan kapalı, sınır üst anahtarlarda)"
+  "surum": "1.25.1",
+  "notlar": "USOL elit asker artık gönderilebilir (CORE elit yine gönderilmez; elit hiçbir zaman öldürme yoluna girmez; 'Ignore elite mercenary' açıkken atlanır)"
 }

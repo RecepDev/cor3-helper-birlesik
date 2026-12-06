@@ -280,7 +280,7 @@ export function setupWsRelay() {
                     coreElite.forEach(es => { if (es.mercenary) elitIds.add(es.mercenary.id); });
                     ((usolData && usolData.eliteSlots) || []).forEach(es => { if (es.mercenary) elitIds.add(es.mercenary.id); });
                     const dokunma = new Set(settings.autoSendMerc.dokunma || []);
-                    for (let i = allMercs.length - 1; i >= 0; i--) if (allMercs[i]._isElite || elitIds.has(allMercs[i].id) || dokunma.has(allMercs[i].id)) allMercs.splice(i, 1);
+                    for (let i = allMercs.length - 1; i >= 0; i--) if ((allMercs[i]._market !== 'usol' && (allMercs[i]._isElite || elitIds.has(allMercs[i].id))) || dokunma.has(allMercs[i].id)) allMercs.splice(i, 1);
                     const fiyatEngel = localData.fiyatEngel || {};
                     if (settings.autoSendMerc.autoChooseMerc) for (let i = allMercs.length - 1; i >= 0; i--) { const e = fiyatEngel[allMercs[i].id]; if (e && e.bitis > Date.now()) allMercs.splice(i, 1); }
                     let mercId = settings.autoSendMerc.mercenaryId;
@@ -316,7 +316,7 @@ export function setupWsRelay() {
                         const usolGorev = !ucuzVar && !!settings.autoSendMerc.usolGorev && usolEksik > 0;
                         const usolTavan = settings.autoSendMerc.usolTavan || 6000;
                         const usolOncelik = !!settings.autoSendMerc.usolOncelik;
-                        const usolAday = (usolKalan > 0 || usolGorev || usolOncelik) ? allMercs.filter(m => m._market === 'usol' && m.status === 'AVAILABLE' && configs[m.id] && (configs[m.id].totalCost || 0) <= usolTavan).sort((a, b) => (configs[a.id].totalCost || 0) - (configs[b.id].totalCost || 0))[0] : null;
+                        const usolAday = (usolKalan > 0 || usolGorev || usolOncelik) ? allMercs.filter(m => m._market === 'usol' && m.status === 'AVAILABLE' && configs[m.id] && !(ignoreElite && m._isElite) && (configs[m.id].totalCost || 0) <= usolTavan).sort((a, b) => (configs[a.id].totalCost || 0) - (configs[b.id].totalCost || 0))[0] : null;
                         if (usolAday) {
                             console.log('[COR3 Helper] Auto-send: USOL run with', usolAday.callsign, 'cost:', configs[usolAday.id].totalCost, usolKalan > 0 ? 'remaining: ' + (usolKalan - 1) : usolGorev ? 'quest items missing: ' + usolEksik : 'USOL priority');
                             if (usolKalan > 0) chrome.storage.sync.set({ autoSendMerc: { ...settings.autoSendMerc, usolKalan: usolKalan - 1 } });
@@ -334,7 +334,7 @@ export function setupWsRelay() {
                         const pahali = (m) => { const c = (configs[m.id] && configs[m.id].totalCost) || 0; return m._market === 'usol' ? olumEsikUsol > 0 && c > olumEsikUsol : olumEsik > 0 && c > olumEsik; };
                         const olumGorevK = settings.autoSendMerc.olumGorev || 0;
                         const kurbanMi = (m) => pahali(m) || (olumGorevK > 0 && (m.missionsCompleted || 0) >= olumGorevK);
-                        const kurban = !ucuzVar ? allMercs.filter(m => m.status === 'AVAILABLE' && configs[m.id] && kurbanMi(m)).sort((a, b) => (configs[a.id].riskScore || 0) < (configs[b.id].riskScore || 0) ? 1 : -1) : [];
+                        const kurban = !ucuzVar ? allMercs.filter(m => m.status === 'AVAILABLE' && configs[m.id] && !m._isElite && kurbanMi(m)).sort((a, b) => (configs[a.id].riskScore || 0) < (configs[b.id].riskScore || 0) ? 1 : -1) : [];
                         if (kurban.length > 0) {
                             const k = kurban[0];
                             console.log('[COR3 Helper] Auto-send: sending merc to die (risky decisions):', k.callsign, 'cost:', configs[k.id].totalCost, 'missions:', k.missionsCompleted);
