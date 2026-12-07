@@ -317,6 +317,14 @@ export function setupWsRelay() {
                         const usolTavan = settings.autoSendMerc.usolTavan || 6000;
                         const usolOncelik = !!settings.autoSendMerc.usolOncelik;
                         const usolAday = (usolKalan > 0 || usolGorev || usolOncelik) ? allMercs.filter(m => m._market === 'usol' && m.status === 'AVAILABLE' && configs[m.id] && !(ignoreElite && m._isElite) && (configs[m.id].totalCost || 0) <= usolTavan).sort((a, b) => (configs[a.id].totalCost || 0) - (configs[b.id].totalCost || 0))[0] : null;
+                        const elitAday = settings.autoSendMerc.usolElitOncelik ? allMercs.filter(m => m._market === 'usol' && m._isElite && m.status === 'AVAILABLE' && configs[m.id]).sort((a, b) => (configs[a.id].totalCost || 0) - (configs[b.id].totalCost || 0))[0] : null;
+                        if (elitAday) {
+                            console.log('[COR3 Helper] Auto-send: USOL elite priority', elitAday.callsign, 'cost:', configs[elitAday.id].totalCost);
+                            olumIsaret(elitAday.id, false);
+                            setAutoSendUsolSkipped(false);
+                            proceedWithMerc(elitAday.id, allMercs, settings, localData);
+                            return;
+                        }
                         if (usolAday) {
                             console.log('[COR3 Helper] Auto-send: USOL run with', usolAday.callsign, 'cost:', configs[usolAday.id].totalCost, usolKalan > 0 ? 'remaining: ' + (usolKalan - 1) : usolGorev ? 'quest items missing: ' + usolEksik : 'USOL priority');
                             if (usolKalan > 0) chrome.storage.sync.set({ autoSendMerc: { ...settings.autoSendMerc, usolKalan: usolKalan - 1 } });

@@ -1,4 +1,4 @@
 {
-  "surum": "1.25.1",
-  "notlar": "USOL elit asker artık gönderilebilir (CORE elit yine gönderilmez; elit hiçbir zaman öldürme yoluna girmez; 'Ignore elite mercenary' açıkken atlanır)"
+  "surum": "1.26.0",
+  "notlar": "Yeni anahtar: USOL elitine öncelik (kapalı gelir). Açıkken müsait USOL elit askeri her şeyden önce gönderilir; yalnız USOL üst limiti geçerli."
 }
